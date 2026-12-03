@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave a review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #efefef;
+    --ink: #ffffff;
+    --ink-2: #f7f7f7;
+    --line: #d9d9d9;
+    --text: #111111;
+    --muted: #6b6b6b;
+    --gold: #111111;
+    --gold-dim: #dcdcdc;
+    --error: #b3261e;
+    box-sizing: border-box;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background: var(--page);
+    font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+  }
+  .card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--ink);
+    border-radius: 28px;
+    padding: clamp(28px, 6vw, 48px);
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 20px 40px -24px rgba(0,0,0,.25);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(2.2rem, 8vw, 3.2rem);
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .sub { margin: 0 0 28px; color: var(--muted); line-height: 1.5; }
+
+  fieldset { border: 0; padding: 0; margin: 0 0 24px; }
+  legend { padding: 0; margin-bottom: 10px; font-weight: 500; }
+
+  .stars { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
+  .stars input { position: absolute; opacity: 0; pointer-events: none; }
+  .stars label { cursor: pointer; line-height: 0; padding: 2px; border-radius: 10px; }
+  .stars svg {
+    width: clamp(44px, 13vw, 58px);
+    height: clamp(44px, 13vw, 58px);
+    fill: var(--gold-dim);
+    transition: fill .15s, transform .2s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .stars label:hover svg,
+  .stars label:hover ~ label svg,
+  .stars input:checked ~ label svg { fill: var(--gold); }
+  .stars input:checked + label svg { transform: scale(1.14) rotate(-6deg); }
+  .stars input:focus-visible + label { outline: 3px solid var(--text); outline-offset: 2px; }
+  .rating-word { min-height: 1.5em; margin: 10px 0 0; color: var(--gold); font-weight: 500; }
+
+  .field { margin-bottom: 20px; }
+  label.lbl { display: block; margin-bottom: 8px; font-weight: 500; }
+  .count { float: right; color: var(--muted); font-weight: 400; font-size: .9rem; }
+  input[type="text"], textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--text);
+    background: var(--ink-2);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    transition: border-color .15s;
+  }
+  textarea { min-height: 140px; resize: vertical; line-height: 1.5; }
+  input::placeholder, textarea::placeholder { color: #9a9a9a; }
+  input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--gold); }
+  .invalid { border-color: var(--error) !important; }
+  .msg { min-height: 1.2em; margin: 6px 0 0; font-size: .9rem; color: var(--error); }
+
+  button {
+    width: 100%;
+    font: inherit;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--ink);
+    background: var(--gold);
+    border: 0;
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    transition: transform .15s, filter .15s;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: scale(.98); }
+  button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  button[disabled] { opacity: .6; cursor: wait; }
+
+  .hp { position: absolute; left: -9999px; }
+
+  .thanks { text-align: center; padding: 12px 0; }
+  .thanks[hidden], form[hidden] { display: none; }
+  .thanks .done-stars { display: flex; justify-content: center; gap: 6px; margin-bottom: 20px; }
+  .thanks .done-stars svg { width: 40px; height: 40px; animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .thanks .done-stars svg:nth-child(2) { animation-delay: .08s; }
+  .thanks .done-stars svg:nth-child(3) { animation-delay: .16s; }
+  .thanks .done-stars svg:nth-child(4) { animation-delay: .24s; }
+  .thanks .done-stars svg:nth-child(5) { animation-delay: .32s; }
+  .thanks p { color: var(--muted); line-height: 1.5; }
+  .again { background: transparent; color: var(--text); border: 2px solid var(--line); margin-top: 12px; }
+  @keyframes pop { from { transform: scale(0) rotate(-30deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.94 6.1 6.71.9-4.9 4.65 1.2 6.65L12 17.5l-5.95 3.3 1.2-6.65-4.9-4.65 6.71-.9L12 2.5z" stroke-linejoin="round" stroke="currentColor" stroke-width="1" /></symbol>
+</svg>
+
+<main class="card">
+  <form id="form" action="https://formspree.io/f/xwlbebaa" method="POST" novalidate>
+    <h1>How did we do?</h1>
+    <p class="sub">Tell us about your experience. It takes less than a minute.</p>
+
+    <fieldset>
+      <legend>Your rating</legend>
+      <div class="stars" id="stars">
+        <input type="radio" name="rating" id="s5" value="5"><label for="s5" title="5 stars"><svg aria-hidden="true"><use href="#star"/></svg><span class="hp">5 stars</span></label>
+        <input type="radio" name="rating" id="s4" value="4"><label for="s4" title="4 stars"><svg aria-hidden="true"><use href="#star"/></svg><span class="hp">4 stars</span></label>
+        <input type="radio" name="rating" id="s3" value="3"><label for="s3" title="3 stars"><svg aria-hidden="true"><use href="#star"/></svg><span class="hp">3 stars</span></label>
+        <input type="radio" name="rating" id="s2" value="2"><label for="s2" title="2 stars"><svg aria-hidden="true"><use href="#star"/></svg><span class="hp">2 stars</span></label>
+        <input type="radio" name="rating" id="s1" value="1"><label for="s1" title="1 star"><svg aria-hidden="true"><use href="#star"/></svg><span class="hp">1 star</span></label>
+      </div>
+      <p class="rating-word" id="word" aria-live="polite"></p>
+      <p class="msg" id="err-rating"></p>
+    </fieldset>
+
+    <div class="field">
+      <label class="lbl" for="name">Your name</label>
+      <input type="text" id="name" name="name" placeholder="Jane Doe" autocomplete="name" maxlength="80">
+      <p class="msg" id="err-name"></p>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="review">Your review <span class="count" id="count">0 / 600</span></label>
+      <textarea id="review" name="review" placeholder="What stood out? What could be better?" maxlength="600"></textarea>
+      <p class="msg" id="err-review"></p>
+    </div>
+
+    <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="hidden" name="_subject" value="New review">
+
+    <button type="submit" id="submit">Send review</button>
+    <p class="msg" id="err-form" style="text-align:center;margin-top:12px"></p>
+  </form>
+
+  <section class="thanks" id="thanks" hidden>
+    <div class="done-stars" id="done-stars"></div>
+    <h1>Thank you!</h1>
+    <p>Your review is in. We read every one.</p>
+    <button type="button" class="again" id="again">Write another review</button>
+  </section>
+</main>
+
+<script>
+(function () {
+  var form = document.getElementById('form');
+  var thanks = document.getElementById('thanks');
+  var word = document.getElementById('word');
+  var words = { 1: 'Poor', 2: 'Fair', 3: 'Good', 4: 'Great', 5: 'Loved it' };
+  var name = document.getElementById('name');
+  var review = document.getElementById('review');
+  var count = document.getElementById('count');
+  var btn = document.getElementById('submit');
+
+  function setErr(id, text, field) {
+    document.getElementById('err-' + id).textContent = text || '';
+    if (field) field.classList.toggle('invalid', !!text);
+  }
+
+  document.querySelectorAll('input[name="rating"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      word.textContent = words[r.value];
+      setErr('rating', '');
+    });
+  });
+
+  review.addEventListener('input', function () {
+    count.textContent = review.value.length + ' / 600';
+    if (review.value.trim()) setErr('review', '', review);
+  });
+  name.addEventListener('input', function () { if (name.value.trim()) setErr('name', '', name); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var rating = form.querySelector('input[name="rating"]:checked');
+    var ok = true;
+    if (!rating) { setErr('rating', 'Pick a star rating.'); ok = false; }
+    if (!name.value.trim()) { setErr('name', 'Enter your name.', name); ok = false; }
+    if (review.value.trim().length < 10) { setErr('review', 'Write at least a sentence (10+ characters).', review); ok = false; }
+    if (!ok) return;
+
+    setErr('form', '');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    }).then(function (res) {
+      if (!res.ok) throw new Error('bad status');
+      var box = document.getElementById('done-stars');
+      box.innerHTML = '';
+      for (var i = 1; i <= 5; i++) {
+        box.insertAdjacentHTML('beforeend',
+          '<svg aria-hidden="true" style="fill:' + (i <= rating.value ? '#111' : '#dcdcdc') + '"><use href="#star"/></svg>');
+      }
+      form.hidden = true;
+      thanks.hidden = false;
+    }).catch(function () {
+      setErr('form', 'Your review didn’t send. Check your connection and try again.');
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = 'Send review';
+    });
+  });
+
+  document.getElementById('again').addEventListener('click', function () {
+    form.reset();
+    word.textContent = '';
+    count.textContent = '0 / 600';
+    thanks.hidden = true;
+    form.hidden = false;
+  });
+})();
+</script>
+</body>
+</html>
